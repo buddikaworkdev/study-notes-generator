@@ -1,0 +1,1780 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Study Notes Generator — Cornell Method & Flashcards</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+
+    :root {
+      --bg-primary: #0b0f19;
+      --bg-secondary: #111827;
+      --bg-tertiary: #1f2937;
+      --text-primary: #f9fafb;
+      --text-secondary: #9ca3af;
+      --text-muted: #6b7280;
+
+      --accent-indigo: #6366f1;
+      --accent-indigo-glow: rgba(99, 102, 241, 0.15);
+      --accent-purple: #a855f7;
+      --accent-purple-glow: rgba(168, 85, 247, 0.15);
+      --accent-emerald: #10b981;
+      --accent-emerald-glow: rgba(16, 185, 129, 0.1);
+      --accent-amber: #f59e0b;
+      --accent-pink: #ec4899;
+
+      --glass-bg: rgba(17, 24, 39, 0.7);
+      --glass-border: rgba(255, 255, 255, 0.08);
+      --glass-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+
+      --font-main: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-main);
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      line-height: 1.5;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: var(--bg-primary);
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--bg-tertiary);
+      border-radius: 4px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--text-muted);
+    }
+
+    /* Background Glow Decors */
+    .bg-glow-top {
+      position: absolute;
+      top: -10%;
+      left: 20%;
+      width: 600px;
+      height: 600px;
+      background: radial-gradient(circle, rgba(99, 102, 241, 0.15) 0%, rgba(0, 0, 0, 0) 70%);
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    .bg-glow-bottom {
+      position: absolute;
+      bottom: -10%;
+      right: 10%;
+      width: 500px;
+      height: 500px;
+      background: radial-gradient(circle, rgba(168, 85, 247, 0.1) 0%, rgba(0, 0, 0, 0) 70%);
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    /* ---------- Header / Hero ---------- */
+    .hero {
+      position: relative;
+      background-image:
+        linear-gradient(180deg, rgba(11, 15, 25, 0.4) 0%, var(--bg-primary) 95%),
+        url('images/top.jpg');
+      background-size: cover;
+      background-position: center;
+      padding: 80px 20px 60px;
+      text-align: center;
+      border-bottom: 1px solid var(--glass-border);
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(11, 15, 25, 0.5);
+      z-index: 0;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 1;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    .logo-wrapper {
+      background: linear-gradient(135deg, var(--accent-indigo), var(--accent-purple));
+      width: 70px;
+      height: 70px;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 20px;
+      box-shadow: 0 10px 25px rgba(99, 102, 241, 0.4);
+      transform: rotate(-5deg);
+      transition: transform 0.3s ease;
+    }
+
+    .logo-wrapper svg {
+      width: 36px;
+      height: 36px;
+      color: #fff;
+      display: block;
+    }
+
+    .logo-wrapper:hover {
+      transform: rotate(5deg) scale(1.05);
+    }
+
+    .hero h1 {
+      font-size: 40px;
+      font-weight: 800;
+      letter-spacing: -1px;
+      background: linear-gradient(135deg, #fff 40%, var(--text-secondary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 10px;
+    }
+
+    .hero p {
+      font-size: 16px;
+      color: var(--text-secondary);
+      max-width: 500px;
+      margin: 0 auto;
+    }
+
+    .main-wrapper {
+      max-width: 1100px;
+      width: 100%;
+      margin: -35px auto 60px;
+      padding: 0 20px;
+      position: relative;
+      z-index: 2;
+      flex-grow: 1;
+    }
+
+    /* ---------- Form Card ---------- */
+    .form-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--glass-border);
+      border-radius: 24px;
+      padding: 30px;
+      box-shadow: var(--glass-shadow);
+      display: grid;
+      grid-template-columns: 1.5fr 1fr auto;
+      gap: 20px;
+      align-items: end;
+      margin-bottom: 30px;
+    }
+
+    @media (max-width: 850px) {
+      .form-card {
+        grid-template-columns: 1fr;
+        gap: 16px;
+      }
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .input-group label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .input-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-icon {
+      position: absolute;
+      left: 14px;
+      color: var(--text-muted);
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .input-wrapper input[type="text"] {
+      width: 100%;
+      padding: 14px 14px 14px 42px;
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid var(--glass-border);
+      border-radius: 12px;
+      color: #fff;
+      font-family: var(--font-main);
+      font-size: 14px;
+      transition: all 0.3s ease;
+    }
+
+    .input-wrapper input[type="text"]:focus {
+      outline: none;
+      border-color: var(--accent-indigo);
+      box-shadow: 0 0 0 3px var(--accent-indigo-glow);
+      background: rgba(15, 23, 42, 0.8);
+    }
+
+    .select-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .select-wrapper select {
+      width: 100%;
+      padding: 14px 40px 14px 14px;
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid var(--glass-border);
+      border-radius: 12px;
+      color: #fff;
+      font-family: var(--font-main);
+      font-size: 14px;
+      appearance: none;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .select-wrapper select:focus {
+      outline: none;
+      border-color: var(--accent-indigo);
+      box-shadow: 0 0 0 3px var(--accent-indigo-glow);
+      background: rgba(15, 23, 42, 0.8);
+    }
+
+    .select-arrow {
+      position: absolute;
+      right: 14px;
+      color: var(--text-secondary);
+      font-size: 12px;
+      pointer-events: none;
+    }
+
+    button#generateBtn {
+      background: linear-gradient(90deg, var(--accent-indigo), var(--accent-purple));
+      color: #fff;
+      border: none;
+      padding: 14px 28px;
+      border-radius: 12px;
+      font-family: var(--font-main);
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 4px 15px rgba(99, 102, 241, 0.2);
+      transition: all 0.3s ease;
+      height: 48px;
+    }
+
+    button#generateBtn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(99, 102, 241, 0.4);
+    }
+
+    button#generateBtn:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    button#generateBtn:disabled {
+      background: var(--bg-tertiary);
+      color: var(--text-muted);
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    /* ---------- States Section ---------- */
+    .state-container {
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: 24px;
+      padding: 50px 30px;
+      box-shadow: var(--glass-shadow);
+      text-align: center;
+    }
+
+    /* Empty State */
+    .empty-state {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      max-width: 420px;
+      margin: 0 auto;
+    }
+
+    .empty-state-icon {
+      font-size: 56px;
+      margin-bottom: 8px;
+      animation: float 4s ease-in-out infinite;
+    }
+
+    @keyframes float {
+
+      0%,
+      100% {
+        transform: translateY(0);
+      }
+
+      50% {
+        transform: translateY(-10px);
+      }
+    }
+
+    .empty-state h3 {
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .empty-state p {
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    /* Error Banner */
+    #error {
+      background: rgba(239, 68, 68, 0.1);
+      border: 1px solid rgba(239, 68, 68, 0.25);
+      color: #f87171;
+      padding: 16px 20px;
+      border-radius: 14px;
+      font-size: 14px;
+      display: none;
+      margin-bottom: 24px;
+      text-align: left;
+      align-items: center;
+      gap: 12px;
+    }
+
+    /* Loading Skeleton Screen */
+    #loadingState {
+      display: none;
+      text-align: left;
+    }
+
+    .loading-header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 30px;
+      gap: 12px;
+    }
+
+    .spinner-glow {
+      width: 50px;
+      height: 50px;
+      border: 4px solid var(--bg-tertiary);
+      border-top: 4px solid var(--accent-indigo);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      box-shadow: 0 0 15px var(--accent-indigo-glow);
+    }
+
+    @keyframes spin {
+      0% {
+        transform: rotate(0deg);
+      }
+
+      100% {
+        transform: rotate(360deg);
+      }
+    }
+
+    .loading-sub {
+      font-size: 14px;
+      color: var(--text-secondary);
+      text-align: center;
+    }
+
+    /* Skeleton Grid Layout */
+    .skel-grid {
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 24px;
+    }
+
+    @media (max-width: 768px) {
+      .skel-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .skel-box {
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: 16px;
+      padding: 24px;
+      border: 1px solid var(--glass-border);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .skel-line {
+      height: 12px;
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0.03) 25%, rgba(255, 255, 255, 0.08) 50%, rgba(255, 255, 255, 0.03) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s infinite;
+      border-radius: 6px;
+    }
+
+    .skel-title {
+      height: 20px;
+      margin-bottom: 8px;
+      width: 60%;
+    }
+
+    @keyframes shimmer {
+      0% {
+        background-position: -200% 0;
+      }
+
+      100% {
+        background-position: 200% 0;
+      }
+    }
+
+    /* ---------- Output View Design ---------- */
+    #notesOutput {
+      display: none;
+    }
+
+    /* View Control Header */
+    .output-header {
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: 20px;
+      padding: 20px 24px;
+      box-shadow: var(--glass-shadow);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .notes-meta {
+      flex: 1;
+      min-width: 250px;
+    }
+
+    .notes-meta-tag {
+      font-size: 10px;
+      text-transform: uppercase;
+      font-weight: 700;
+      color: var(--accent-indigo);
+      letter-spacing: 1.5px;
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    .notes-title-text {
+      font-size: 22px;
+      font-weight: 800;
+      color: #fff;
+      line-height: 1.3;
+    }
+
+    /* Tabs Navigation */
+    .tab-bar {
+      display: flex;
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid var(--glass-border);
+      border-radius: 12px;
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      padding: 10px 18px;
+      font-family: var(--font-main);
+      font-size: 13.5px;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.3s ease;
+    }
+
+    .tab-btn:hover {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .tab-btn.active {
+      background: var(--bg-tertiary);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    /* Notebook View (Cornell Layout) */
+    .cornell-notebook {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 24px;
+      margin-bottom: 24px;
+      align-items: stretch;
+    }
+
+    @media (max-width: 880px) {
+      .cornell-notebook {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Notebook Sections */
+    .cornell-cue-column {
+      background: rgba(168, 85, 247, 0.02);
+      border: 1px solid rgba(168, 85, 247, 0.15);
+      border-radius: 24px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    }
+
+    .cornell-notes-column {
+      background: rgba(99, 102, 241, 0.02);
+      border: 1px solid rgba(99, 102, 241, 0.15);
+      border-radius: 24px;
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    }
+
+    .cornell-summary-full {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.08) 0%, rgba(5, 150, 105, 0.02) 100%);
+      border: 1px solid rgba(16, 185, 129, 0.2);
+      border-radius: 24px;
+      padding: 28px;
+      margin-bottom: 24px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    }
+
+    /* Header Badges inside Sections */
+    .column-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .column-header .badge {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .column-header .badge svg {
+      width: 18px;
+      height: 18px;
+      color: #fff;
+      display: block;
+    }
+
+    .badge-cue {
+      background: linear-gradient(135deg, var(--accent-purple), var(--accent-pink));
+      box-shadow: 0 0 15px var(--accent-purple-glow);
+    }
+
+    .badge-notes {
+      background: linear-gradient(135deg, var(--accent-indigo), #3b82f6);
+      box-shadow: 0 0 15px var(--accent-indigo-glow);
+    }
+
+    .badge-summary {
+      background: linear-gradient(135deg, var(--accent-emerald), #059669);
+      box-shadow: 0 0 15px var(--accent-emerald-glow);
+    }
+
+    .column-header h2 {
+      font-size: 15px;
+      font-weight: 800;
+      color: #fff;
+      letter-spacing: 0.5px;
+    }
+
+    /* Key Terms UI */
+    .cue-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .key-term-item {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--glass-border);
+      padding: 14px 16px;
+      border-radius: 14px;
+      transition: all 0.3s ease;
+    }
+
+    .key-term-item:hover {
+      border-color: rgba(168, 85, 247, 0.3);
+      background: rgba(168, 85, 247, 0.03);
+      transform: translateX(4px);
+    }
+
+    .key-term-item .term-title {
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--accent-purple);
+      margin-bottom: 4px;
+    }
+
+    .key-term-item .term-desc {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    /* Detailed Notes UI */
+    .notes-section-item {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .notes-section-item h3 {
+      font-size: 16px;
+      font-weight: 700;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .notes-section-item h3::before {
+      content: '';
+      display: inline-block;
+      width: 6px;
+      height: 16px;
+      background: var(--accent-indigo);
+      border-radius: 3px;
+    }
+
+    .notes-points-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .notes-points-list li {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+      padding-left: 20px;
+      position: relative;
+    }
+
+    .notes-points-list li::before {
+      content: "•";
+      color: var(--accent-indigo);
+      font-size: 18px;
+      font-weight: 800;
+      position: absolute;
+      left: 4px;
+      top: -2px;
+    }
+
+    /* Summary Text */
+    .summary-text-p {
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.7;
+    }
+
+    /* Reader View (Focused Stack) */
+    .reader-container {
+      max-width: 800px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    /* ---------- Flashcards View (Interactive Flip Deck) ---------- */
+    .flashcards-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 30px;
+      max-width: 650px;
+      margin: 0 auto;
+    }
+
+    .flashcard-status-bar {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      color: var(--text-secondary);
+      background: rgba(255, 255, 255, 0.02);
+      padding: 10px 18px;
+      border-radius: 10px;
+      border: 1px solid var(--glass-border);
+    }
+
+    .flashcard-scene {
+      width: 100%;
+      perspective: 1000px;
+      aspect-ratio: 16 / 10;
+    }
+
+    @media (max-width: 600px) {
+      .flashcard-scene {
+        aspect-ratio: 16 / 12;
+      }
+    }
+
+    .flashcard {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+      cursor: pointer;
+    }
+
+    .flashcard.is-flipped {
+      transform: rotateY(180deg);
+    }
+
+    .card-face {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 24px;
+      padding: 30px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+    }
+
+    .card-face-front {
+      background: linear-gradient(135deg, rgba(30, 27, 75, 0.8), rgba(15, 23, 42, 0.9));
+      border: 2px solid rgba(168, 85, 247, 0.3);
+    }
+
+    .card-face-back {
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.9), rgba(17, 24, 39, 0.8));
+      border: 2px solid rgba(99, 102, 241, 0.3);
+      transform: rotateY(180deg);
+    }
+
+    .card-hint {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      font-weight: 700;
+      margin-bottom: 20px;
+    }
+
+    .card-face-front .card-hint {
+      color: var(--accent-purple);
+    }
+
+    .card-face-back .card-hint {
+      color: var(--accent-indigo);
+    }
+
+    .card-content-text {
+      font-size: 24px;
+      font-weight: 800;
+      line-height: 1.4;
+      color: #fff;
+    }
+
+    .card-face-back .card-content-text {
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    .card-subhint {
+      margin-top: 30px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .flashcard-nav {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+    }
+
+    .nav-btn {
+      background: var(--bg-tertiary);
+      border: 1px solid var(--glass-border);
+      color: #fff;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    .nav-btn:hover {
+      background: var(--accent-indigo);
+      border-color: var(--accent-indigo);
+      box-shadow: 0 0 15px var(--accent-indigo-glow);
+    }
+
+    .nav-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* ---------- Action Floating Bar ---------- */
+    .actions-bar {
+      position: sticky;
+      bottom: 24px;
+      background: rgba(17, 24, 39, 0.85);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--glass-border);
+      border-radius: 20px;
+      padding: 14px 24px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      z-index: 100;
+      max-width: 600px;
+      margin: 30px auto 0;
+    }
+
+    .actions-bar button {
+      flex: 1;
+      padding: 12px 18px;
+      border-radius: 10px;
+      border: 1px solid var(--glass-border);
+      background: rgba(255, 255, 255, 0.03);
+      font-family: var(--font-main);
+      font-size: 13px;
+      font-weight: 700;
+      color: #fff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.3s ease;
+    }
+
+    .actions-bar button:hover {
+      background: var(--bg-tertiary);
+      border-color: var(--text-muted);
+    }
+
+    .actions-bar button:active {
+      transform: scale(0.98);
+    }
+
+    .actions-bar button.btn-primary {
+      background: linear-gradient(90deg, var(--accent-indigo), var(--accent-purple));
+      border: none;
+    }
+
+    .actions-bar button.btn-primary:hover {
+      box-shadow: 0 0 15px var(--accent-indigo-glow);
+      opacity: 0.9;
+    }
+
+    /* ---------- Footer banner ---------- */
+    .footer-banner {
+      position: relative;
+      background-image:
+        linear-gradient(0deg, rgba(11, 15, 25, 0.9) 0%, rgba(11, 15, 25, 0.4) 100%),
+        url('images/bottom.jpg');
+      background-size: cover;
+      background-position: center;
+      padding: 60px 20px;
+      text-align: center;
+      border-top: 1px solid var(--glass-border);
+      margin-top: auto;
+    }
+
+    .footer-banner::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(11, 15, 25, 0.6);
+      z-index: 0;
+    }
+
+    .footer-banner span {
+      position: relative;
+      z-index: 1;
+      color: var(--text-secondary);
+      font-weight: 600;
+      font-size: 14px;
+      letter-spacing: 0.5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    /* ---------- Toast Notifications ---------- */
+    .toast-container {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      pointer-events: none;
+    }
+
+    .toast {
+      background: rgba(17, 24, 39, 0.95);
+      border: 1px solid var(--glass-border);
+      color: #fff;
+      padding: 14px 20px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+      transform: translateY(100px);
+      opacity: 0;
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      pointer-events: auto;
+    }
+
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    .toast.toast-success {
+      border-left: 4px solid var(--accent-emerald);
+    }
+
+    .toast.toast-error {
+      border-left: 4px solid #ef4444;
+    }
+
+    /* ---------- Print / Save PDF Style Customizations ---------- */
+    @media print {
+      body {
+        background: #fff !important;
+        color: #000 !important;
+      }
+
+      .bg-glow-top,
+      .bg-glow-bottom,
+      .hero,
+      .form-card,
+      .tab-bar,
+      .actions-bar,
+      .footer-banner,
+      .toast-container {
+        display: none !important;
+      }
+
+      .main-wrapper {
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+
+      #notesOutput {
+        display: block !important;
+      }
+
+      .output-header {
+        background: none !important;
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 0 20px 0 !important;
+        border-bottom: 2px solid #000 !important;
+        margin-bottom: 30px !important;
+      }
+
+      .notes-title-text {
+        color: #000 !important;
+        font-size: 28px !important;
+      }
+
+      /* Enforce side-by-side Cornell layout on paper print */
+      .cornell-notebook {
+        display: grid !important;
+        grid-template-columns: 240px 1fr !important;
+        gap: 20px !important;
+        border: 1px solid #000 !important;
+        background: none !important;
+      }
+
+      .cornell-cue-column {
+        background: none !important;
+        border: none !important;
+        border-right: 1px solid #000 !important;
+        border-radius: 0 !important;
+        padding: 15px !important;
+      }
+
+      .cornell-notes-column {
+        background: none !important;
+        border: none !important;
+        border-radius: 0 !important;
+        padding: 15px !important;
+      }
+
+      .key-term-item {
+        background: none !important;
+        border: none !important;
+        border-bottom: 1px dashed #ccc !important;
+        padding: 8px 0 !important;
+      }
+
+      .key-term-item .term-title {
+        color: #000 !important;
+        font-weight: bold !important;
+      }
+
+      .key-term-item .term-desc {
+        color: #333 !important;
+      }
+
+      .notes-section-item h3 {
+        color: #000 !important;
+      }
+
+      .notes-points-list li {
+        color: #333 !important;
+      }
+
+      .notes-points-list li::before {
+        color: #000 !important;
+      }
+
+      .cornell-summary-full {
+        background: none !important;
+        border: 1px solid #000 !important;
+        border-radius: 0 !important;
+        padding: 15px !important;
+        margin-top: 20px !important;
+      }
+
+      .summary-text-p {
+        color: #000 !important;
+      }
+    }
+
+    svg.icon {
+      width: 16px;
+      height: 16px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      vertical-align: middle;
+      display: inline-block;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Glow Background items -->
+  <div class="bg-glow-top"></div>
+  <div class="bg-glow-bottom"></div>
+
+  <!-- Header Banner -->
+  <div class="hero">
+    <div class="hero-content">
+      <div class="logo-wrapper">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+          stroke-linejoin="round">
+          <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+          <path d="M6 12v5c0 2 2 3 6 3s6-1 6-3v-5" />
+        </svg>
+      </div>
+      <h1>Study Notes Generator</h1>
+      <p>Paste any YouTube lecture URL and instantly generate premium Cornell-style study notebooks and flashcards.</p>
+    </div>
+  </div>
+
+  <div class="main-wrapper">
+    <!-- Form Card -->
+    <div class="form-card">
+      <div class="input-group">
+        <label>YouTube Video URL</label>
+        <div class="input-wrapper">
+          <span class="input-icon">
+            <svg class="icon" viewBox="0 0 24 24">
+              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+              <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+            </svg>
+          </span>
+          <input type="text" id="videoUrl" placeholder="https://youtube.com/watch?v=..." />
+        </div>
+      </div>
+      <div class="input-group">
+        <label>Output Language</label>
+        <div class="select-wrapper">
+          <select id="languageSelect">
+            <option value="English">🇬🇧 English</option>
+            <option value="Sinhala">🇱🇰 සිංහල (Sinhala)</option>
+            <option value="Tamil">🇱🇰 தமிழ் (Tamil)</option>
+            <option value="Hindi">🇮🇳 हिन्दी (Hindi)</option>
+            <option value="Spanish">🇪🇸 Español (Spanish)</option>
+            <option value="French">🇫🇷 Français (French)</option>
+          </select>
+          <span class="select-arrow">▼</span>
+        </div>
+      </div>
+      <button id="generateBtn" onclick="generateNotes()">
+        <svg class="icon" style="width: 18px; height: 18px; margin-right: 6px;" viewBox="0 0 24 24">
+          <path
+            d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m0-12.728l.707.707m11.314 11.314l.707-.707" />
+        </svg>
+        Generate Study Notes
+      </button>
+    </div>
+
+    <!-- Error Banner -->
+    <div id="error">
+      <svg class="icon" style="width: 20px; height: 20px; color: #f87171;" viewBox="0 0 24 24">
+        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+        <line x1="12" y1="9" x2="12" y2="13" />
+        <line x1="12" y1="17" x2="12.01" y2="17" />
+      </svg>
+      <div id="errorText">An error occurred during note generation.</div>
+    </div>
+
+    <!-- UI State Panel: Empty State, Loading, and Notes View -->
+    <div id="statePanel">
+
+      <!-- Empty State -->
+      <div id="emptyState" class="state-container">
+        <div class="empty-state">
+          <div class="empty-state-icon" style="margin-bottom: 8px;">
+            <svg class="icon" style="width: 64px; height: 64px; color: var(--accent-indigo);" viewBox="0 0 24 24">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+              <path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5v-15z" />
+            </svg>
+          </div>
+          <h3>Ready to study?</h3>
+          <p>Provide a lecture video link above and click generate. We'll analyze the transcript and structure
+            everything for you.</p>
+        </div>
+      </div>
+
+      <!-- Loading State -->
+      <div id="loadingState" class="state-container">
+        <div class="loading-header">
+          <div class="spinner-glow"></div>
+          <div class="loading-sub">
+            <strong>Analyzing video transcript & generating study aids...</strong>
+            <div style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">This can take up to a minute for
+              longer lectures. Please hang tight!</div>
+          </div>
+        </div>
+
+        <!-- Skeleton Grid resembling Cornell Notes -->
+        <div class="skel-grid">
+          <div class="skel-box">
+            <div class="skel-line skel-title"></div>
+            <div class="skel-line" style="width: 85%;"></div>
+            <div class="skel-line" style="width: 90%;"></div>
+            <div class="skel-line" style="width: 70%;"></div>
+            <div class="skel-line skel-title" style="margin-top: 20px;"></div>
+            <div class="skel-line" style="width: 80%;"></div>
+            <div class="skel-line" style="width: 85%;"></div>
+          </div>
+          <div class="skel-box">
+            <div class="skel-line skel-title" style="width: 40%;"></div>
+            <div class="skel-line"></div>
+            <div class="skel-line" style="width: 95%;"></div>
+            <div class="skel-line" style="width: 90%;"></div>
+            <div class="skel-line skel-title" style="width: 50%; margin-top: 20px;"></div>
+            <div class="skel-line"></div>
+            <div class="skel-line" style="width: 85%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Notes Output (Results state) -->
+      <div id="notesOutput">
+
+        <!-- Result Header controls -->
+        <div class="output-header">
+          <div class="notes-meta">
+            <span class="notes-meta-tag">GENERATED NOTEBOOK</span>
+            <div class="notes-title-text" id="notesTitle">Lecture Study Notes</div>
+          </div>
+
+          <!-- Interactive Tabs -->
+          <div class="tab-bar">
+            <button class="tab-btn active" onclick="switchView('notebook')" id="tabBtn-notebook">
+              <svg class="icon" style="margin-right: 6px;" viewBox="0 0 24 24">
+                <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+                <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+              </svg>
+              Notebook View
+            </button>
+            <button class="tab-btn" onclick="switchView('flashcards')" id="tabBtn-flashcards">
+              <svg class="icon" style="margin-right: 6px;" viewBox="0 0 24 24">
+                <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+                <line x1="3" y1="9" x2="21" y2="9" />
+                <line x1="9" y1="21" x2="9" y2="9" />
+              </svg>
+              Flashcard Deck
+            </button>
+            <button class="tab-btn" onclick="switchView('reader')" id="tabBtn-reader">
+              <svg class="icon" style="margin-right: 6px;" viewBox="0 0 24 24">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                <polyline points="14 2 14 8 20 8" />
+                <line x1="16" y1="13" x2="8" y2="13" />
+                <line x1="16" y1="17" x2="8" y2="17" />
+              </svg>
+              Reader View
+            </button>
+          </div>
+        </div>
+
+        <!-- Dynamic Views Containers -->
+        <div id="viewContainer">
+
+          <!-- View 1: Cornell Notebook View (Side-by-side) -->
+          <div id="viewNotebook">
+            <div class="cornell-notebook">
+              <!-- Left Column: Cue Column / Key Terms -->
+              <div class="cornell-cue-column">
+                <div class="column-header">
+                  <div class="badge badge-cue">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                      stroke-linejoin="round">
+                      <path
+                        d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3M15.5 7.5L14 9" />
+                    </svg>
+                  </div>
+                  <h2>Cue Column</h2>
+                </div>
+                <div class="cue-list" id="cueTermsContainer">
+                  <!-- Injected terms here -->
+                </div>
+              </div>
+
+              <!-- Right Column: Note-taking Column / Detailed Notes -->
+              <div class="cornell-notes-column">
+                <div class="column-header">
+                  <div class="badge badge-notes">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                      stroke-linejoin="round">
+                      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                      <polyline points="14 2 14 8 20 8" />
+                      <line x1="16" y1="13" x2="8" y2="13" />
+                      <line x1="16" y1="17" x2="8" y2="17" />
+                    </svg>
+                  </div>
+                  <h2>Notes Column</h2>
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 24px;" id="mainNotesContainer">
+                  <!-- Injected note sections here -->
+                </div>
+              </div>
+            </div>
+
+            <!-- Bottom Row: Summary -->
+            <div class="cornell-summary-full">
+              <div class="column-header" style="margin-bottom: 16px;">
+                <div class="badge badge-summary">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                    stroke-linejoin="round">
+                    <line x1="12" y1="17" x2="12" y2="22" />
+                    <path
+                      d="M5 17h14v-1.76a2 2 0 0 0-.44-1.24l-2.33-2.91a8 8 0 0 1-1.23-4.29V3a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v3.8a8 8 0 0 1-1.23 4.29L5.44 14a2 2 0 0 0-.44 1.24z" />
+                  </svg>
+                </div>
+                <h2>Summary</h2>
+              </div>
+              <p class="summary-text-p" id="summaryTextNotebook"></p>
+            </div>
+          </div>
+
+          <!-- View 2: Study Flashcard Mode -->
+          <div id="viewFlashcards" style="display: none;">
+            <div class="flashcards-container">
+              <div class="flashcard-status-bar">
+                <span>⚡ Active Study Session</span>
+                <span id="flashcardProgress">Card 1 of 5</span>
+              </div>
+
+              <!-- 3D Flippable Flashcard -->
+              <div class="flashcard-scene" onclick="flipCard()">
+                <div class="flashcard" id="studyCard">
+                  <!-- Front: Term -->
+                  <div class="card-face card-face-front">
+                    <span class="card-hint">CONCEPT / CUE</span>
+                    <div class="card-content-text" id="cardFrontText">Key Term Name</div>
+                    <span class="card-subhint">Click card to reveal definition</span>
+                  </div>
+                  <!-- Back: Definition -->
+                  <div class="card-face card-face-back">
+                    <span class="card-hint">EXPLANATION / DEFINITION</span>
+                    <div class="card-content-text" id="cardBackText">Explanation will appear here. Focus on active
+                      recall!</div>
+                    <span class="card-subhint">Click card to hide definition</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Navigation Controls -->
+              <div class="flashcard-nav">
+                <button class="nav-btn" onclick="prevCard(event)" title="Previous card">◀</button>
+                <button class="nav-btn" onclick="nextCard(event)" title="Next card">▶</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- View 3: Distraction-free Reader View (Single Column Stack) -->
+          <div id="viewReader" style="display: none;">
+            <div class="reader-container">
+              <!-- Key Terms Box -->
+              <div class="cornell-cue-column" style="width: 100%;">
+                <div class="column-header">
+                  <div class="badge badge-cue">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                      stroke-linejoin="round">
+                      <path
+                        d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3M15.5 7.5L14 9" />
+                    </svg>
+                  </div>
+                  <h2>Key Terms & Concepts</h2>
+                </div>
+                <div class="cue-list" id="readerTermsContainer"></div>
+              </div>
+
+              <!-- Main Notes Box -->
+              <div class="cornell-notes-column" style="width: 100%;">
+                <div class="column-header">
+                  <div class="badge badge-notes">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                      stroke-linejoin="round">
+                      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                      <polyline points="14 2 14 8 20 8" />
+                      <line x1="16" y1="13" x2="8" y2="13" />
+                      <line x1="16" y1="17" x2="8" y2="17" />
+                    </svg>
+                  </div>
+                  <h2>Detailed Lecture Notes</h2>
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 24px;" id="readerNotesContainer"></div>
+              </div>
+
+              <!-- Summary Box -->
+              <div class="cornell-summary-full">
+                <div class="column-header" style="margin-bottom: 16px;">
+                  <div class="badge badge-summary">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                      stroke-linejoin="round">
+                      <line x1="12" y1="17" x2="12" y2="22" />
+                      <path
+                        d="M5 17h14v-1.76a2 2 0 0 0-.44-1.24l-2.33-2.91a8 8 0 0 1-1.23-4.29V3a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v3.8a8 8 0 0 1-1.23 4.29L5.44 14a2 2 0 0 0-.44 1.24z" />
+                    </svg>
+                  </div>
+                  <h2>Final Summary</h2>
+                </div>
+                <p class="summary-text-p" id="summaryTextReader"></p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Action Floating Control Bar -->
+        <div class="actions-bar">
+          <button onclick="copyNotesRaw()">
+            <svg class="icon" style="margin-right: 6px;" viewBox="0 0 24 24">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+            </svg>
+            Copy Text
+          </button>
+          <button onclick="copyNotesMarkdown()">
+            <svg class="icon" style="margin-right: 6px;" viewBox="0 0 24 24">
+              <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+              <path d="M18.5 2.5a2.121 2.121 0 1 1 3 3L12 15l-4 1 1-4z" />
+            </svg>
+            Copy Markdown
+          </button>
+          <button onclick="window.print()" class="btn-primary">
+            <svg class="icon" style="margin-right: 6px;" viewBox="0 0 24 24">
+              <path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+              <rect x="6" y="14" width="12" height="8" />
+            </svg>
+            Save as PDF
+          </button>
+          <button onclick="resetApp()" style="color: var(--text-muted);">
+            <svg class="icon" style="margin-right: 6px;" viewBox="0 0 24 24">
+              <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67" />
+            </svg>
+            Reset
+          </button>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Footer Banner -->
+  <div class="footer-banner">
+    <span>
+      <svg class="icon" style="width: 14px; height: 14px; margin-right: 6px;" viewBox="0 0 24 24">
+        <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+        <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+      </svg>
+      Study Smart, Learn Faster & Keep Growing
+    </span>
+  </div>
+
+  <!-- Toasts notification system -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script>
+    let lastNotes = null;
+    let currentView = 'notebook';
+    let flashcardIndex = 0;
+
+    // Custom Toast System
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = `toast toast-${type}`;
+
+      const icon = type === 'success'
+        ? `<svg class="icon" style="color: var(--accent-emerald);" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>`
+        : `<svg class="icon" style="color: #ef4444;" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>`;
+
+      toast.innerHTML = `
+    ${icon}
+    <div>${message}</div>
+  `;
+      container.appendChild(toast);
+
+      // trigger animation
+      setTimeout(() => toast.classList.add('show'), 50);
+
+      // remove after 3s
+      setTimeout(() => {
+        toast.classList.remove('show');
+        setTimeout(() => toast.remove(), 400);
+      }, 3000);
+    }
+
+    // Tab view switching logic
+    function switchView(viewName) {
+      currentView = viewName;
+
+      // update tabs styles
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      document.getElementById(`tabBtn-${viewName}`).classList.add('active');
+
+      // hide all view divs
+      document.getElementById('viewNotebook').style.display = 'none';
+      document.getElementById('viewFlashcards').style.display = 'none';
+      document.getElementById('viewReader').style.display = 'none';
+
+      // display target view
+      if (viewName === 'notebook') {
+        document.getElementById('viewNotebook').style.display = 'block';
+      } else if (viewName === 'flashcards') {
+        document.getElementById('viewFlashcards').style.display = 'block';
+        resetCardFlip();
+        renderFlashcard();
+      } else if (viewName === 'reader') {
+        document.getElementById('viewReader').style.display = 'block';
+      }
+    }
+
+    // Generate Notes trigger
+    async function generateNotes() {
+      const videoUrl = document.getElementById('videoUrl').value.trim();
+      const language = document.getElementById('languageSelect').value;
+      const generateBtn = document.getElementById('generateBtn');
+      const emptyState = document.getElementById('emptyState');
+      const loadingState = document.getElementById('loadingState');
+      const errorDiv = document.getElementById('error');
+      const outputDiv = document.getElementById('notesOutput');
+
+      if (!videoUrl) {
+        showToast('Please paste a YouTube video URL first.', 'error');
+        return;
+      }
+
+      // UI state change to loading
+      generateBtn.disabled = true;
+      errorDiv.style.display = 'none';
+      emptyState.style.display = 'none';
+      outputDiv.style.display = 'none';
+      loadingState.style.display = 'block';
+
+      // smooth scroll to status
+      loadingState.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+      try {
+        const response = await fetch('/api/generate-notes', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ video_url: videoUrl, output_language: language })
+        });
+
+        if (!response.ok) {
+          const errData = await response.json();
+          throw new Error(errData.detail || `Server error: ${response.status}`);
+        }
+
+        const notes = await response.json();
+        lastNotes = notes;
+        renderNotes(notes);
+
+        // Switch state from loading to outputs
+        loadingState.style.display = 'none';
+        outputDiv.style.display = 'block';
+        switchView('notebook');
+
+        showToast('Study notes successfully generated!', 'success');
+      } catch (err) {
+        document.getElementById('errorText').textContent = err.message;
+        errorDiv.style.display = 'flex';
+        loadingState.style.display = 'none';
+        emptyState.style.display = 'block';
+        showToast(err.message, 'error');
+      } finally {
+        generateBtn.disabled = false;
+      }
+    }
+
+    // Render dynamic content to notebook and reader views
+    function renderNotes(notes) {
+      // Title
+      document.getElementById('notesTitle').textContent = notes.title;
+
+      // Key terms HTML template
+      const keyTermsHtml = notes.key_terms.map(kt => `
+    <div class="key-term-item">
+      <div class="term-title">${escapeHtml(kt.term)}</div>
+      <div class="term-desc">${escapeHtml(kt.explanation)}</div>
+    </div>
+  `).join('');
+
+      // Render key terms into notebook column and reader box
+      document.getElementById('cueTermsContainer').innerHTML = keyTermsHtml;
+      document.getElementById('readerTermsContainer').innerHTML = keyTermsHtml;
+
+      // Note sections template
+      const notesHtml = notes.notes.map(section => `
+    <div class="notes-section-item">
+      <h3>${escapeHtml(section.heading)}</h3>
+      <ul class="notes-points-list">
+        ${section.points.map(p => `<li>${escapeHtml(p)}</li>`).join('')}
+      </ul>
+    </div>
+  `).join('');
+
+      // Render notes into notebook column and reader box
+      document.getElementById('mainNotesContainer').innerHTML = notesHtml;
+      document.getElementById('readerNotesContainer').innerHTML = notesHtml;
+
+      // Summary strings
+      document.getElementById('summaryTextNotebook').textContent = notes.summary;
+      document.getElementById('summaryTextReader').textContent = notes.summary;
+
+      // Reset flashcards
+      flashcardIndex = 0;
+    }
+
+    // Flashcard interaction mechanics
+    function flipCard() {
+      document.getElementById('studyCard').classList.toggle('is-flipped');
+    }
+
+    function resetCardFlip() {
+      document.getElementById('studyCard').classList.remove('is-flipped');
+    }
+
+    function renderFlashcard() {
+      if (!lastNotes || !lastNotes.key_terms || lastNotes.key_terms.length === 0) {
+        document.getElementById('cardFrontText').textContent = "No Concepts Generated";
+        document.getElementById('cardBackText').textContent = "Generate notes to start.";
+        document.getElementById('flashcardProgress').textContent = "Card 0 of 0";
+        return;
+      }
+
+      const total = lastNotes.key_terms.length;
+      const currentItem = lastNotes.key_terms[flashcardIndex];
+
+      document.getElementById('cardFrontText').textContent = currentItem.term;
+      document.getElementById('cardBackText').textContent = currentItem.explanation;
+      document.getElementById('flashcardProgress').textContent = `Card ${flashcardIndex + 1} of ${total}`;
+    }
+
+    function nextCard(event) {
+      event.stopPropagation(); // prevent flipping card when clicking next button
+      if (!lastNotes || lastNotes.key_terms.length === 0) return;
+
+      resetCardFlip();
+      setTimeout(() => {
+        flashcardIndex = (flashcardIndex + 1) % lastNotes.key_terms.length;
+        renderFlashcard();
+      }, 150); // wait for unflip transition
+    }
+
+    function prevCard(event) {
+      event.stopPropagation(); // prevent flipping
+      if (!lastNotes || lastNotes.key_terms.length === 0) return;
+
+      resetCardFlip();
+      setTimeout(() => {
+        flashcardIndex = (flashcardIndex - 1 + lastNotes.key_terms.length) % lastNotes.key_terms.length;
+        renderFlashcard();
+      }, 150);
+    }
+
+    // Reset app state back to home screen
+    function resetApp() {
+      lastNotes = null;
+      document.getElementById('videoUrl').value = '';
+      document.getElementById('notesOutput').style.display = 'none';
+      document.getElementById('loadingState').style.display = 'none';
+      document.getElementById('error').style.display = 'none';
+      document.getElementById('emptyState').style.display = 'block';
+      showToast('Interface reset successfully.');
+    }
+
+    // Share Options: Copy Text
+    function copyNotesRaw() {
+      if (!lastNotes) return;
+
+      let text = `${lastNotes.title}\n\n`;
+      text += `=========================================\n`;
+      text += `KEY TERMS (CORNELL CUE COLUMN)\n`;
+      text += `=========================================\n`;
+      lastNotes.key_terms.forEach(kt => text += `- ${kt.term}: ${kt.explanation}\n`);
+
+      text += `\n=========================================\n`;
+      text += `DETAILED NOTES (CORNELL NOTES COLUMN)\n`;
+      text += `=========================================\n`;
+      lastNotes.notes.forEach(section => {
+        text += `\n# ${section.heading}\n`;
+        section.points.forEach(p => text += `  • ${p}\n`);
+      });
+
+      text += `\n=========================================\n`;
+      text += `SUMMARY\n`;
+      text += `=========================================\n${lastNotes.summary}\n`;
+
+      navigator.clipboard.writeText(text).then(() => {
+        showToast('Text copied to clipboard!');
+      }).catch(() => {
+        showToast('Failed to copy text.', 'error');
+      });
+    }
+
+    // Share Options: Copy Markdown
+    function copyNotesMarkdown() {
+      if (!lastNotes) return;
+
+      let md = `# ${lastNotes.title}\n\n`;
+
+      md += `## 🔑 Key Terms & Concepts (Cue Column)\n\n`;
+      lastNotes.key_terms.forEach(kt => {
+        md += `* **${kt.term}**: ${kt.explanation}\n`;
+      });
+
+      md += `\n## 📝 Detailed Notes\n\n`;
+      lastNotes.notes.forEach(section => {
+        md += `### ${section.heading}\n`;
+        section.points.forEach(p => {
+          md += `* ${p}\n`;
+        });
+        md += `\n`;
+      });
+
+      md += `## 📌 Summary\n\n${lastNotes.summary}\n`;
+
+      navigator.clipboard.writeText(md).then(() => {
+        showToast('Markdown format copied to clipboard!');
+      }).catch(() => {
+        showToast('Failed to copy markdown.', 'error');
+      });
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+  </script>
+</body>
+
+</html>
